@@ -1,0 +1,79 @@
+{
+  "meta": {
+    "data_version": "1.0.0",
+    "created": "2026-12-28",
+    "revision": 1,
+    "note": "Illustrative sample matching Cricsheet v1.0.0 JSON schema for parser unit-testing and Phase 1 demo."
+  },
+  "info": {
+    "dates": ["2024-06-20"],
+    "match_type": "Test",
+    "venue": "Lord's Cricket Ground",
+    "city": "London",
+    "teams": ["England", "Australia"],
+    "gender": "male",
+    "overs_per_side": 90
+  },
+  "innings": [
+    {
+      "team": "Australia",
+      "overs": [
+        {
+          "over": 0,
+          "deliveries": [
+            {"batter": "Opener A", "bowler": "Swing Bowler 1", "runs": {"batter": 0, "extras": 0, "total": 0}},
+            {"batter": "Opener A", "bowler": "Swing Bowler 1", "runs": {"batter": 0, "extras": 0, "total": 0}},
+            {"batter": "Opener A", "bowler": "Swing Bowler 1", "runs": {"batter": 0, "extras": 0, "total": 0}},
+            {"batter": "Opener A", "bowler": "Swing Bowler 1", "runs": {"batter": 1, "extras": 0, "total": 1}},
+            {"batter": "Opener B", "bowler": "Swing Bowler 1", "runs": {"batter": 0, "extras": 0, "total": 0}},
+            {"batter": "Opener B", "bowler": "Swing Bowler 1", "runs": {"batter": 0, "extras": 0, "total": 0}, "wickets": [{"kind": "caught", "player_out": "Opener B", "fielders": [{"name": "Wicketkeeper"}]}]}
+          ]
+        },
+        {
+          "over": 1,
+          "deliveries": [
+            {"batter": "Opener A", "bowler": "Swing Bowler 2", "runs": {"batter": 0, "extras": 0, "total": 0}},
+            {"batter": "Opener A", "bowler": "Swing Bowler 2", "runs": {"batter": 0, "extras": 0, "total": 0}},
+            {"batter": "Opener A", "bowler": "Swing Bowler 2", "runs": {"batter": 0, "extras": 0, "total": 0}, "wickets": [{"kind": "lbw", "player_out": "Opener A"}]},
+            {"batter": "Batter 3", "bowler": "Swing Bowler 2", "runs": {"batter": 0, "extras": 0, "total": 0}},
+            {"batter": "Batter 3", "bowler": "Swing Bowler 2", "runs": {"batter": 4, "extras": 0, "total": 4}},
+            {"batter": "Batter 3", "bowler": "Swing Bowler 2", "runs": {"batter": 0, "extras": 0, "total": 0}}
+          ]
+        },
+        {
+          "over": 2,
+          "deliveries": [
+            {"batter": "Batter 4", "bowler": "Swing Bowler 1", "runs": {"batter": 0, "extras": 0, "total": 0}},
+            {"batter": "Batter 4", "bowler": "Swing Bowler 1", "runs": {"batter": 0, "extras": 0, "total": 0}},
+            {"batter": "Batter 4", "bowler": "Swing Bowler 1", "runs": {"batter": 0, "extras": 0, "total": 0}, "wickets": [{"kind": "bowled", "player_out": "Batter 4"}]},
+            {"batter": "Batter 5", "bowler": "Swing Bowler 1", "runs": {"batter": 0, "extras": 0, "total": 0}},
+            {"batter": "Batter 5", "bowler": "Swing Bowler 1", "runs": {"batter": 0, "extras": 1, "total": 1}},
+            {"batter": "Batter 5", "bowler": "Swing Bowler 1", "runs": {"batter": 0, "extras": 0, "total": 0}}
+          ]
+        },
+        {
+          "over": 3,
+          "deliveries": [
+            {"batter": "Batter 3", "bowler": "Swing Bowler 2", "runs": {"batter": 0, "extras": 0, "total": 0}},
+            {"batter": "Batter 3", "bowler": "Swing Bowler 2", "runs": {"batter": 2, "extras": 0, "total": 2}},
+            {"batter": "Batter 3", "bowler": "Swing Bowler 2", "runs": {"batter": 0, "extras": 0, "total": 0}},
+            {"batter": "Batter 3", "bowler": "Swing Bowler 2", "runs": {"batter": 0, "extras": 0, "total": 0}},
+            {"batter": "Batter 3", "bowler": "Swing Bowler 2", "runs": {"batter": 4, "extras": 0, "total": 4}},
+            {"batter": "Batter 3", "bowler": "Swing Bowler 2", "runs": {"batter": 0, "extras": 0, "total": 0}}
+          ]
+        },
+        {
+          "over": 4,
+          "deliveries": [
+            {"batter": "Batter 5", "bowler": "Swing Bowler 1", "runs": {"batter": 0, "extras": 0, "total": 0}},
+            {"batter": "Batter 5", "bowler": "Swing Bowler 1", "runs": {"batter": 0, "extras": 0, "total": 0}},
+            {"batter": "Batter 5", "bowler": "Swing Bowler 1", "runs": {"batter": 0, "extras": 0, "total": 0}, "wickets": [{"kind": "caught", "player_out": "Batter 5", "fielders": [{"name": "First Slip"}]}]},
+            {"batter": "Batter 6", "bowler": "Swing Bowler 1", "runs": {"batter": 0, "extras": 0, "total": 0}},
+            {"batter": "Batter 6", "bowler": "Swing Bowler 1", "runs": {"batter": 0, "extras": 0, "total": 0}},
+            {"batter": "Batter 6", "bowler": "Swing Bowler 1", "runs": {"batter": 0, "extras": 0, "total": 0}}
+          ]
+        }
+      ]
+    }
+  ]
+}
