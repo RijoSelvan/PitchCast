@@ -1,0 +1,20 @@
+# Core API
+fastapi==0.115.6
+uvicorn==0.34.0
+pydantic==2.10.4
+httpx==0.28.1
+
+# Data & ML (Phase 1 Baseline)
+numpy>=2.0.0
+pandas>=2.2.0
+scikit-learn>=1.5.0
+joblib>=1.4.0
+matplotlib>=3.9.0
+
+# Phase 2 Planned (Uncomment when moving to 40%-70% milestone)
+# lightgbm>=4.5.0
+# catboost>=1.2.7
+# shap>=0.46.0
+
+# Testing
+pytest>=8.3.0
