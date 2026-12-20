@@ -1,0 +1,91 @@
+{
+  "total_records": 1800,
+  "venue_count": 18,
+  "soil_types": [
+    "Alluvial Loam",
+    "Black Cotton Clay",
+    "Clay Loam",
+    "Drop-in High-Clay",
+    "Red Soil"
+  ],
+  "match_formats": {
+    "TEST": 732,
+    "ODI": 565,
+    "T20": 503
+  },
+  "date_range": {
+    "start": "2019-01-06",
+    "end": "2025-12-19"
+  },
+  "missing_values": 0,
+  "atmospheric_features": [
+    "temperature_c",
+    "dew_point_c",
+    "dew_point_spread_c",
+    "relative_humidity_pct",
+    "surface_pressure_hpa",
+    "air_density_kg_m3",
+    "vapor_pressure_hpa",
+    "cloud_cover_pct",
+    "wind_speed_kmh",
+    "ball_age_overs",
+    "conventional_swing_potential",
+    "reverse_swing_potential",
+    "aerodynamic_swing_index"
+  ],
+  "soil_surface_features": [
+    "clay_pct",
+    "silt_pct",
+    "sand_pct",
+    "plasticity_index",
+    "drainage_rating",
+    "grass_cover_pct",
+    "pitch_moisture_pct",
+    "match_day",
+    "innings",
+    "overs_bowled",
+    "surface_deterioration_index",
+    "moisture_retention_ratio",
+    "soil_bounce_proxy",
+    "seam_grip_index"
+  ],
+  "total_model_features": 27,
+  "cricsheet_sample_innings_parsed": 1,
+  "cricsheet_sample_preview": [
+    {
+      "source_file": "sample_match_001.json",
+      "match_date": "2024-06-20",
+      "match_type": "Test",
+      "venue_name": "Lord's Cricket Ground",
+      "city": "London",
+      "innings": 1,
+      "batting_team": "Australia",
+      "overs_bowled": 5.0,
+      "total_runs": 12,
+      "wickets": 4,
+      "dot_rate": 0.8333,
+      "early_dot_rate": 0.8333,
+      "early_wicket_rate": 0.1333,
+      "bowled_lbw_wickets": 2,
+      "caught_wickets": 2,
+      "empirical_swing_index": 93.33,
+      "empirical_bounce_index": 37.33
+    }
+  ],
+  "data_origin_breakdown": {
+    "calibrated-physics-simulation": 1800
+  },
+  "chronological_split": {
+    "strategy": "Chronological (oldest 80% train / newest 20% test \u2014 zero temporal leakage)",
+    "train_records": 1440,
+    "test_records": 360,
+    "train_date_range": [
+      "2019-01-06",
+      "2024-07-18"
+    ],
+    "test_date_range": [
+      "2024-07-18",
+      "2025-12-19"
+    ]
+  }
+}
