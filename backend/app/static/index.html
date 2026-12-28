@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PitchCast — Cricket Pitch Behavior Predictor</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #111a2e;
+      --panel-2: #16223b;
+      --border: #243456;
+      --text: #e6eefb;
+      --muted: #93a4c3;
+      --accent: #10b981;
+      --swing: #38bdf8;
+      --bounce: #34d399;
+      --warn: #f59e0b;
+      --danger: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #12243e 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 18, 32, 0.88);
+      backdrop-filter: blur(8px);
+      padding: 16px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--swing), var(--accent));
+      display: grid; place-items: center; font-weight: 800; color: #05131f;
+      font-size: 16px;
+    }
+    .brand h1 { margin: 0; font-size: 18px; letter-spacing: 0.2px; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+    }
+    .pill.phase { border-color: rgba(16,185,129,0.5); color: #6ee7b7; background: rgba(16,185,129,0.12); }
+    .btn-link {
+      text-decoration: none; color: #05131f; background: var(--swing);
+      padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    }
+    .container { max-width: 1280px; margin: 0 auto; padding: 20px 24px 40px; }
+    .tabs {
+      display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap;
+      border-bottom: 1px solid var(--border); padding-bottom: 10px;
+    }
+    .tab-btn {
+      background: transparent; color: var(--muted); border: 1px solid transparent;
+      padding: 9px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px;
+    }
+    .tab-btn.active { background: var(--panel-2); color: var(--text); border-color: var(--border); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: 360px 1fr; gap: 18px; }
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .grid-figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; margin-top: 16px; }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } .grid-figs { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px;
+    }
+    .card h2, .card h3 { margin: 0 0 12px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+    select, input[type="range"] { width: 100%; }
+    select {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      padding: 9px 10px; border-radius: 8px; font-size: 13px;
+    }
+    .slider-row { display: flex; justify-content: space-between; font-size: 12px; margin-top: 10px; }
+    .slider-row span:last-child { color: var(--text); font-weight: 600; }
+    .btn-primary {
+      width: 100%; margin-top: 16px; padding: 11px 16px; border: none; border-radius: 10px;
+      background: linear-gradient(135deg, var(--swing), var(--accent));
+      color: #05131f; font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .toggle-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 12px; color: var(--muted); }
+    .kpi {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+    }
+    .kpi .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .kpi .value { font-size: 28px; font-weight: 800; margin: 6px 0 4px; }
+    .kpi .sub { font-size: 12px; color: var(--muted); }
+    .swing-color { color: var(--swing); }
+    .bounce-color { color: var(--bounce); }
+    .bar-track { height: 8px; background: #0d1628; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.3s ease; }
+    .summary-box {
+      background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.3);
+      border-radius: 10px; padding: 12px 14px; font-size: 13px; line-height: 1.5; margin-bottom: 16px;
+    }
+    .note-box {
+      background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.3);
+      border-radius: 10px; padding: 10px 12px; font-size: 12px; color: #fcd34d; margin-top: 14px;
+    }
+    .pitch-viz {
+      background: #0b1629; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; margin-bottom: 16px;
+    }
+    .feat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 720px) { .feat-grid { grid-template-columns: 1fr; } }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+    .fig-card img { width: 100%; border-radius: 10px; border: 1px solid var(--border); background: #fff; }
+    .fig-card p { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+    .delta-pos { color: #6ee7b7; }
+    .delta-neg { color: #fca5a5; }
+    .status-line { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">PC</div>
+      <div>
+        <h1>PitchCast: Cricket Pitch Behavior Predictor</h1>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="pill" id="health-pill">Checking API…</span>
+      <a class="btn-link" href="/docs" target="_blank">Swagger API Docs ↗</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="sim">1. Live Pitch Simulator (Phase 1 Baseline)</button>
+      <button class="tab-btn" data-tab="venues">2. Venue Soil Knowledge Base (18 Grounds)</button>
+      <button class="tab-btn" data-tab="eda">3. Data Pipeline, Split & EDA Evaluation</button>
+    </div>
+
+    <!-- TAB 1: SIMULATOR -->
+    <section id="tab-sim" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Curator & Match Setup</h2>
+          <label for="venue-select">Select Cricket Venue</label>
+          <select id="venue-select"></select>
+          <div class="status-line" id="venue-meta"></div>
+
+          <div class="slider-row"><span>Grass Cover (%)</span><span id="val-grass">35%</span></div>
+          <input type="range" id="grass" min="0" max="90" value="35" />
+
+          <div class="slider-row"><span>Pitch Moisture (%)</span><span id="val-moisture">32%</span></div>
+          <input type="range" id="moisture" min="5" max="80" value="32" />
+
+          <div class="slider-row"><span>Match Day</span><span id="val-day">Day 1</span></div>
+          <input type="range" id="day" min="1" max="5" value="1" />
+
+          <div class="slider-row"><span>Innings</span><span id="val-innings">1st</span></div>
+          <input type="range" id="innings" min="1" max="4" value="1" />
+
+          <div class="slider-row"><span>Overs Bowled on Surface</span><span id="val-overs">5</span></div>
+          <input type="range" id="overs" min="0" max="120" value="5" />
+
+          <div class="slider-row"><span>Ball Age (Overs)</span><span id="val-ball">4</span></div>
+          <input type="range" id="ball" min="0" max="80" value="4" />
+
+          <div class="toggle-row">
+            <input type="checkbox" id="live-weather" />
+            <label for="live-weather" style="margin:0; cursor:pointer;">Fetch Live Open-Meteo API (auto-fallback offline)</label>
+          </div>
+
+          <button class="btn-primary" id="run-btn">Run Phase 1 Pitch Prediction</button>
+          <div class="status-line" id="weather-status">Ready.</div>
+        </div>
+
+        <div class="card">
+          <h2>Predicted Pitch Behavior (Phase 1 Multi-Output Ridge)</h2>
+          <div class="grid-cards">
+            <div class="kpi">
+              <div class="label">Swing Potential Index</div>
+              <div class="value swing-color" id="kpi-swing">--</div>
+              <div class="sub" id="kpi-swing-sub">Rating: --</div>
+              <div class="bar-track"><div class="bar-fill" id="bar-swing" style="width:0%; background:var(--swing);"></div></div>
+            </div>
+            <div class="kpi">
+              <div class="label">Bounce Index</div>
+              <div class="value bounce-color" id="kpi-bounce">--</div>
+              <div class="sub" id="kpi-bounce-sub">Rating: --</div>
+              <div class="bar-track"><div class="bar-fill" id="bar-bounce" style="width:0%; background:var(--bounce);"></div></div>
+            </div>
+            <div class="kpi">
+              <div class="label">Weather Telemetry Source</div>
+              <div class="value" id="kpi-source" style="font-size:17px; padding-top:6px;">--</div>
+              <div class="sub" id="kpi-weather-sub">Temp / RH / Cloud</div>
+            </div>
+          </div>
+
+          <div class="summary-box" id="tactical-summary">Select a venue and click <strong>Run Phase 1 Pitch Prediction</strong>.</div>
+
+          <div class="pitch-viz">
+            <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-bottom:6px;">
+              <span>PRELIMINARY TRAJECTORY PREVIEW (Lateral Swing Arc &amp; Post-Pitch Bounce)</span>
+              <span id="viz-caption">Phase 1 Preview</span>
+            </div>
+            <svg id="pitch-svg" viewBox="0 0 640 165" width="100%" height="165">
+              <!-- Sky/Ground -->
+              <rect x="0" y="0" width="640" height="122" fill="#0f1d34" />
+              <rect x="0" y="122" width="640" height="43" fill="#17382b" />
+              <!-- Pitch Strip -->
+              <rect x="70" y="118" width="500" height="14" rx="4" fill="#c2a87d" opacity="0.88" />
+              <!-- Stumps -->
+              <rect x="64" y="88" width="4" height="36" fill="#f8fafc" />
+              <rect x="572" y="88" width="4" height="36" fill="#f8fafc" />
+              <!-- Labels -->
+              <text x="64" y="148" fill="#93a4c3" font-size="10" text-anchor="middle">RELEASE</text>
+              <text x="415" y="148" fill="#93a4c3" font-size="10" text-anchor="middle">PITCH ZONE</text>
+              <text x="572" y="148" fill="#93a4c3" font-size="10" text-anchor="middle">STUMPS</text>
+              <!-- Dynamic Trajectory -->
+              <path id="ball-swing-path" d="M 70 46 Q 245 48 415 120" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-dasharray="6 4" />
+              <path id="ball-bounce-path" d="M 415 120 Q 495 85 572 72" fill="none" stroke="#34d399" stroke-width="3.5" />
+              <circle cx="415" cy="120" r="6" fill="#f59e0b" />
+              <circle id="stump-dot" cx="572" cy="72" r="5" fill="#34d399" />
+            </svg>
+          </div>
+
+          <div class="feat-grid">
+            <div class="card" style="background:var(--panel-2); padding:14px;">
+              <h3 style="color:var(--swing);">Atmospheric Swing Drivers</h3>
+              <table id="atm-table"><tbody></tbody></table>
+            </div>
+            <div class="card" style="background:var(--panel-2); padding:14px;">
+              <h3 style="color:var(--bounce);">Soil &amp; Surface Bounce Drivers</h3>
+              <table id="soil-table"><tbody></tbody></table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: VENUES -->
+    <section id="tab-venues" class="tab-panel">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <h2 style="margin:0;">Structured Venue Soil Knowledge Base</h2>
+          <select id="soil-filter" style="width:220px;">
+            <option value="">All Soil Types</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto;">
+          <table id="venues-table">
+            <thead>
+              <tr>
+                <th>Venue</th><th>Country</th><th>Soil Type</th><th>Clay %</th><th>Silt %</th>
+                <th>Sand %</th><th>PI</th><th>Drainage</th><th>Elev (m)</th>
+                <th>Base Swing</th><th>Base Bounce</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: EDA & BASELINE -->
+    <section id="tab-eda" class="tab-panel">
+      <div class="grid-cards" id="eda-kpis"></div>
+      <div class="card">
+        <h2>Chronological Test-Set Benchmark: Static Baseline vs Phase 1 ML</h2>
+        <div style="overflow-x:auto;">
+          <table id="metrics-table">
+            <thead>
+              <tr>
+                <th>Model</th><th>Swing MAE</th><th>Swing RMSE</th><th>Swing R²</th>
+                <th>Bounce MAE</th><th>Bounce RMSE</th><th>Bounce R²</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="status-line" id="split-caption"></div>
+      </div>
+      <div class="grid-figs" id="figures-grid"></div>
+    </section>
+  </div>
+
+  <script>
+    let allVenues = [];
+
+    // Tab switching
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Slider readouts
+    const bindSlider = (id, labelId, fmt) => {
+      const el = document.getElementById(id);
+      const out = document.getElementById(labelId);
+      el.addEventListener("input", () => out.textContent = fmt(el.value));
+    };
+    bindSlider("grass", "val-grass", v => v + "%");
+    bindSlider("moisture", "val-moisture", v => v + "%");
+    bindSlider("day", "val-day", v => "Day " + v);
+    bindSlider("innings", "val-innings", v => ["1st","2nd","3rd","4th"][v-1] || v);
+    bindSlider("overs", "val-overs", v => v);
+    bindSlider("ball", "val-ball", v => v);
+
+    async function loadHealth() {
+      const r = await fetch("/api/health");
+      const d = await r.json();
+      const pill = document.getElementById("health-pill");
+      pill.textContent = d.artifacts.baseline_model_ready
+        ? `API OK · ${d.venues_loaded} Venues · Baseline Ready`
+        : `API OK · ${d.venues_loaded} Venues`;
+    }
+
+    async function loadVenues() {
+      const r = await fetch("/api/venues");
+      allVenues = await r.json();
+
+      const sel = document.getElementById("venue-select");
+      sel.innerHTML = allVenues.map(v =>
+        `<option value="${v.venue_id}">${v.name} (${v.city}, ${v.country})</option>`
+      ).join("");
+
+      const soilTypes = [...new Set(allVenues.map(v => v.soil_type))].sort();
+      const soilFilter = document.getElementById("soil-filter");
+      soilTypes.forEach(s => {
+        const opt = document.createElement("option");
+        opt.value = s; opt.textContent = s;
+        soilFilter.appendChild(opt);
+      });
+      soilFilter.addEventListener("change", () => renderVenuesTable(soilFilter.value));
+
+      sel.addEventListener("change", applyVenueDefaults);
+      applyVenueDefaults();
+      renderVenuesTable("");
+    }
+
+    function applyVenueDefaults() {
+      const v = allVenues.find(x => x.venue_id === document.getElementById("venue-select").value);
+      if (!v) return;
+      document.getElementById("venue-meta").textContent =
+        `${v.soil_type} · Clay ${v.clay_pct}% · Elev ${v.elevation_m}m · ${v.climate_zone}`;
+      document.getElementById("grass").value = v.default_grass_cover_pct;
+      document.getElementById("val-grass").textContent = v.default_grass_cover_pct + "%";
+      document.getElementById("moisture").value = v.default_moisture_pct;
+      document.getElementById("val-moisture").textContent = v.default_moisture_pct + "%";
+    }
+
+    function renderVenuesTable(filterSoil) {
+      const rows = filterSoil ? allVenues.filter(v => v.soil_type === filterSoil) : allVenues;
+      document.querySelector("#venues-table tbody").innerHTML = rows.map(v => `
+        <tr>
+          <td><strong>${v.name}</strong><br><span style="color:var(--muted);font-size:11px;">${v.city}</span></td>
+          <td>${v.country}</td>
+          <td>${v.soil_type}</td>
+          <td>${v.clay_pct}%</td>
+          <td>${v.silt_pct}%</td>
+          <td>${v.sand_pct}%</td>
+          <td>${v.plasticity_index}</td>
+          <td>${v.drainage_rating}/10</td>
+          <td>${v.elevation_m}</td>
+          <td class="swing-color">${v.baseline_swing_index}</td>
+          <td class="bounce-color">${v.baseline_bounce_index}</td>
+        </tr>
+      `).join("");
+    }
+
+    function fmtDelta(d) {
+      const sign = d >= 0 ? "+" : "";
+      const cls = d >= 0 ? "delta-pos" : "delta-neg";
+      return `<span class="${cls}">${sign}${d.toFixed(1)} vs static</span>`;
+    }
+
+    function updatePitchSVG(swing, bounce) {
+      // Higher swing bends release arc more; higher bounce raises arrival height at stumps
+      const arcBend = 24 + (swing / 100) * 52;
+      const bounceY = 114 - (bounce / 100) * 74;
+      document.getElementById("ball-swing-path").setAttribute("d", `M 70 ${56 - (swing/100)*20} Q 240 ${56 - arcBend} 415 120`);
+      document.getElementById("ball-bounce-path").setAttribute("d", `M 415 120 Q 492 ${Math.min(110, bounceY + 18)} 572 ${bounceY}`);
+      document.getElementById("stump-dot").setAttribute("cy", bounceY);
+      document.getElementById("viz-caption").textContent = `Swing ${swing.toFixed(1)} · Bounce ${bounce.toFixed(1)}`;
+    }
+
+    function renderKeyTable(selector, obj, keys) {
+      document.querySelector(selector + " tbody").innerHTML = keys.map(([k, label, unit]) => `
+        <tr>
+          <td style="color:var(--muted);">${label}</td>
+          <td style="text-align:right; font-weight:600;">${obj[k]}${unit}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function runPrediction() {
+      const live = document.getElementById("live-weather").checked;
+      const payload = {
+        venue_id: document.getElementById("venue-select").value,
+        grass_cover_pct: Number(document.getElementById("grass").value),
+        pitch_moisture_pct: Number(document.getElementById("moisture").value),
+        match_day: Number(document.getElementById("day").value),
+        innings: Number(document.getElementById("innings").value),
+        overs_bowled: Number(document.getElementById("overs").value),
+        ball_age_overs: Number(document.getElementById("ball").value),
+        match_format: "TEST"
+      };
+      document.getElementById("weather-status").textContent = "Computing features & running baseline model…";
+      const r = await fetch(`/api/predict/baseline?live_weather=${live}`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(payload)
+      });
+      const d = await r.json();
+
+      document.getElementById("kpi-swing").textContent = d.predicted_swing_index.toFixed(1);
+      document.getElementById("kpi-swing-sub").innerHTML = `${d.swing_rating} · ${fmtDelta(d.swing_delta_vs_static)}`;
+      document.getElementById("bar-swing").style.width = `${Math.min(100, d.predicted_swing_index)}%`;
+
+      document.getElementById("kpi-bounce").textContent = d.predicted_bounce_index.toFixed(1);
+      document.getElementById("kpi-bounce-sub").innerHTML = `${d.bounce_rating} · ${fmtDelta(d.bounce_delta_vs_static)}`;
+      document.getElementById("bar-bounce").style.width = `${Math.min(100, d.predicted_bounce_index)}%`;
+
+      document.getElementById("kpi-source").textContent = d.weather_source;
+      document.getElementById("kpi-weather-sub").textContent =
+        `${d.atmospheric_features.temperature_c}°C · RH ${d.atmospheric_features.relative_humidity_pct}% · Cloud ${d.atmospheric_features.cloud_cover_pct}%`;
+
+      document.getElementById("tactical-summary").textContent = d.tactical_summary;
+      document.getElementById("weather-status").textContent = `Updated (${d.model_name})`;
+
+      updatePitchSVG(d.predicted_swing_index, d.predicted_bounce_index);
+
+      renderKeyTable("#atm-table", d.atmospheric_features, [
+        ["dew_point_spread_c", "Dew Point Spread (T - Td)", " °C"],
+        ["air_density_kg_m3", "Moist Air Density (ρ)", " kg/m³"],
+        ["relative_humidity_pct", "Relative Humidity", "%"],
+        ["cloud_cover_pct", "Cloud Cover", "%"],
+        ["wind_speed_kmh", "Wind Speed", " km/h"],
+        ["conventional_swing_potential", "Conventional Swing Potential", ""],
+        ["reverse_swing_potential", "Reverse Swing Potential", ""],
+        ["aerodynamic_swing_index", "Aerodynamic Swing Index", ""],
+      ]);
+
+      renderKeyTable("#soil-table", d.soil_surface_features, [
+        ["clay_pct", "Clay Content", "%"],
+        ["plasticity_index", "Plasticity Index", ""],
+        ["drainage_rating", "Drainage Rating", " / 10"],
+        ["grass_cover_pct", "Live Grass Cover", "%"],
+        ["pitch_moisture_pct", "Pitch Moisture", "%"],
+        ["surface_deterioration_index", "Surface Deterioration Index", ""],
+        ["moisture_retention_ratio", "Moisture Retention Ratio", ""],
+        ["soil_bounce_proxy", "Soil Bounce Proxy", ""],
+      ]);
+    }
+
+    async function loadEDA() {
+      const r = await fetch("/api/dataset/summary");
+      const d = await r.json();
+      if (!d.dataset_exists) return;
+
+      document.getElementById("eda-kpis").innerHTML = `
+        <div class="kpi"><div class="label">Fused Records</div><div class="value">${d.total_records.toLocaleString()}</div><div class="sub">${d.date_range.start} → ${d.date_range.end}</div></div>
+        <div class="kpi"><div class="label">Venues Covered</div><div class="value">${d.venue_count}</div><div class="sub">${d.soil_types.length} Distinct Soil Types</div></div>
+        <div class="kpi"><div class="label">Missing Values</div><div class="value bounce-color">${d.missing_values}</div><div class="sub">100% Clean Pipeline Output</div></div>
+        <div class="kpi"><div class="label">Engineered Features</div><div class="value swing-color">${d.baseline_metrics.feature_groups.total_features}</div><div class="sub">${d.baseline_metrics.feature_groups.atmospheric_count} Atm + ${d.baseline_metrics.feature_groups.soil_surface_count} Soil</div></div>
+      `;
+
+      const st = d.baseline_metrics.static_venue_baseline;
+      const rg = d.baseline_metrics.phase1_ridge_baseline;
+      document.querySelector("#metrics-table tbody").innerHTML = `
+        <tr>
+          <td><strong>Static Venue-Average Baseline</strong> (Existing System)</td>
+          <td>${st.swing.mae}</td><td>${st.swing.rmse}</td><td>${st.swing.r2}</td>
+          <td>${st.bounce.mae}</td><td>${st.bounce.rmse}</td><td>${st.bounce.r2}</td>
+        </tr>
+        <tr style="background:rgba(16,185,129,0.08);">
+          <td><strong>Phase 1 Multi-Output Ridge</strong> (Our Milestone Model)</td>
+          <td><strong>${rg.swing.mae}</strong></td><td><strong>${rg.swing.rmse}</strong></td><td><strong>${rg.swing.r2}</strong></td>
+          <td><strong>${rg.bounce.mae}</strong></td><td><strong>${rg.bounce.rmse}</strong></td><td><strong>${rg.bounce.r2}</strong></td>
+        </tr>
+      `;
+      const sp = d.chronological_split;
+      document.getElementById("split-caption").textContent =
+        `Split: ${sp.strategy} · Train: ${sp.train_records} (${sp.train_date_range[0]} → ${sp.train_date_range[1]}) · Test: ${sp.test_records} (${sp.test_date_range[0]} → ${sp.test_date_range[1]})`;
+
+      const captions = {
+        "01_bounce_by_soil_type.png": "High-clay black cotton and drop-in soils exhibit systematically steeper bounce than alluvial loam.",
+        "02_dew_spread_vs_swing.png": "Lower dew point spread (damper air) and higher humidity drive elevated swing potential.",
+        "03_feature_correlation_matrix.png": "Clean physical separation between atmospheric swing drivers and soil-based bounce mechanics.",
+        "04_baseline_comparison_and_split.png": "Phase 1 Ridge dramatically reduces RMSE vs static venue averages on a leak-free chronological split."
+      };
+      document.getElementById("figures-grid").innerHTML = d.available_figures.map(fn => `
+        <div class="card fig-card">
+          <img src="/api/figures/${fn}" alt="${fn}" />
+          <p>${captions[fn] || fn}</p>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("run-btn").addEventListener("click", runPrediction);
+
+    (async function init() {
+      await loadHealth();
+      await loadVenues();
+      await runPrediction();
+      await loadEDA();
+    })();
+  </script>
+</body>
+</html>
